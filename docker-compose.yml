@@ -1,0 +1,122 @@
+name: vavenglish
+services:
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    platform: linux/amd64
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:-${DB_PASSWORD:-StrongPassword123!}}
+      MSSQL_PID: "Express"
+    ports:
+      - "127.0.0.1:1433:1433"
+    volumes:
+      - mssql_data:/var/opt/mssql
+    networks:
+      - vavenglish-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q \"SELECT 1\" || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 25s
+
+  app:
+    build: ./server
+    container_name: vavenglish-app
+    # Порт API для локальной диагностики.
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DB_HOST: mssql
+      DB_PORT: 1433
+      DB_NAME: ${DB_NAME:-ENGLISH_VAV_1}
+      DB_USER: ${DB_USER:-sa}
+      DB_PASSWORD: ${DB_PASSWORD:-${MSSQL_SA_PASSWORD:-StrongPassword123!}}
+      VOICE_URL: http://voice:5000/
+      SPEECH_URL: http://speech:8080/inference
+      AIAI_API_KEY: ${AIAI_API_KEY:-}
+      AIAI_MODEL: ${AIAI_MODEL:-deepseek-chat}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_PREFERRED_MODEL: ${GEMINI_PREFERRED_MODEL:-gemini-3.1-flash-lite}
+      GEMINI_PROXY_URL: ${GEMINI_PROXY_URL:-}
+      LOCAL_EMAIL_CODES: ${LOCAL_EMAIL_CODES:-false}
+      SMTP_HOST: ${SMTP_HOST:-smtp.gmail.com}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      SMTP_REQUIRE_TLS: ${SMTP_REQUIRE_TLS:-true}
+      SMTP_TLS_REJECT_UNAUTHORIZED: ${SMTP_TLS_REJECT_UNAUTHORIZED:-true}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    depends_on:
+      mssql:
+        condition: service_healthy
+    networks:
+      - vavenglish-network
+      - speech-network
+    restart: unless-stopped
+
+  speech:
+    build: ./speech
+    networks:
+      - speech-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:8080/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  voice:
+    build: ./voice
+    networks:
+      - speech-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/voices', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  client:
+    build: ./client
+    container_name: vavenglish-client
+    networks:
+      - vavenglish-network
+    restart: unless-stopped
+
+  nginx:
+    build: ./nginx
+    container_name: vavenglish-nginx
+    ports:
+      - "127.0.0.1:80:80"
+      - "127.0.0.1:443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/ssl:/certificates:ro
+    depends_on:
+      app:
+        condition: service_healthy
+      client:
+        condition: service_started
+    networks:
+      - vavenglish-network
+    restart: unless-stopped
+
+networks:
+  vavenglish-network:
+    driver: bridge
+
+  speech-network:
+    internal: true
+
+volumes:
+  mssql_data:

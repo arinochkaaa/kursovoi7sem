@@ -1,0 +1,121 @@
+.student-shell {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #f8f7ef;
+}
+.student-header {
+  flex: 0 0 auto;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.student-navigation {
+  max-width: 1380px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 18px;
+  padding: 8px clamp(12px, 2.8vw, 38px);
+}
+.student-tabs, .student-account {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+.student-tabs button, .student-account button {
+  border: 0;
+  border-radius: 9px;
+  padding: 9px 10px;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.student-tabs button:hover, .student-account button:hover { background: #f7f2f6; }
+.student-tabs button[aria-current="page"] {
+  position: relative;
+  background: transparent;
+  color: #000;
+  font-size: 15px;
+  line-height: 1;
+}
+.student-tabs button[aria-current="page"]::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  inset: auto 9px 2px;
+  height: 6px;
+  background-color: var(--field-border);
+  background-image:
+    radial-gradient(ellipse at 23% 36%, #fff9 0 11%, transparent 15%),
+    radial-gradient(ellipse at 74% 71%, #fff8 0 9%, transparent 13%);
+  background-size: 7px 4px, 11px 5px;
+  clip-path: polygon(0 59%, 5% 34%, 21% 26%, 42% 32%, 61% 19%,
+    80% 24%, 96% 13%, 100% 33%, 96% 47%, 84% 57%, 65% 67%,
+    48% 67%, 33% 83%, 13% 81%, 3% 91%);
+  transform: rotate(-2deg);
+}
+.student-account button { color: var(--muted-text); }
+.student-content { flex: 1; min-height: 0; overflow-y: auto; }
+.student-content > .admin-voice-container {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: clamp(16px, 3vw, 34px);
+}
+.student-content .page-header--simple h2 {
+  font-size: clamp(23px, 3vw, 32px);
+  letter-spacing: -.035em;
+}
+.student-content .page-header--simple { margin-bottom: 18px; }
+.student-content .voice-panel, .student-content .theory-card, .student-content .game-card,
+.student-content .stats-card, .student-content .rating-card, .student-content .chart-card,
+.student-content .settings-card, .student-content .info-card, .student-content .edit-card {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 4px 16px #30261808;
+}
+.student-field { display: grid; gap: 6px; min-width: 0; font-size: 14px; font-weight: 600; }
+.student-field input, .student-field select {
+  min-width: 0;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 9px 11px;
+  background: var(--surface);
+  font: inherit;
+  font-weight: 400;
+}
+.student-field select:focus, .student-field input:focus { outline: 2px solid var(--focus-outline); outline-offset: 1px; }
+.student-filters { display: flex; gap: 16px; flex-wrap: wrap; align-items: end; }
+.student-filters .student-field { flex: 1 1 210px; }
+.student-audio, button.student-audio {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  flex: 0 0 38px;
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  margin: 0;
+  background: var(--accent);
+  color: #252808;
+  cursor: pointer;
+}
+button.student-audio:hover { background: var(--accent-press); }
+button.student-audio:disabled { opacity: .4; cursor: default; }
+.student-audio img { width: 18px; height: 18px; object-fit: contain; }
+@media (max-width: 720px) {
+  .student-navigation { gap: 3px; }
+  .student-tabs { flex-wrap: nowrap; overflow-x: auto; width: 100%; }
+  .student-account button { padding: 4px 9px; }
+  .student-content > .admin-voice-container { padding: 14px 12px; }
+}

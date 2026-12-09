@@ -1,0 +1,191 @@
+/* -общий каркас админ-страниц */
+
+.admin-voice-container {
+  padding: 24px;
+  background: transparent;
+  min-height: 100vh;
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.page-header--simple {
+  justify-content: flex-start;
+}
+
+.page-header h2 {
+  color: var(--text);
+  margin: 0;
+  font-size: clamp(1.35rem, 2.6vw, 1.85rem);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.page-lead {
+  margin: -8px 0 22px;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--muted-text);
+  max-width: 52rem;
+}
+
+/* Заголовки секций внутри белых карточек (как h3 в списке уроков AdminVoice) */
+.admin-section-heading {
+  margin: 0 0 16px;
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.voice-panel {
+  background: #fff;
+  border-radius: 20px;
+  padding: 20px 22px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  margin-bottom: 22px;
+}
+
+.btn-create {
+  background: var(--accent);
+  color: #000;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 25px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-create:hover {
+  background: var(--accent);
+}
+
+.btn-create:active {
+  background: var(--accent-press);
+}
+
+.btn-save {
+  background: var(--accent);
+  color: #000;
+  border: none;
+  padding: 8px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.btn-save:active {
+  background: var(--accent-press);
+}
+
+.btn-cancel {
+  background: transparent;
+  border: 1px solid #000;
+  color: #000;
+  padding: 8px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.btn-cancel:active {
+  background: var(--active);
+  color: #fff;
+  border-color: transparent;
+}
+
+.btn-cancel.btn-danger-text {
+  color: #b42318;
+  border-color: rgba(180, 35, 24, 0.45);
+}
+
+.btn-cancel.btn-danger-text:active {
+  background: #b42318;
+  color: #fff;
+  border-color: #b42318;
+}
+
+.lesson-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.btn-icon {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 8px;
+  transition: background 0.2s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-icon.edit:hover,
+.btn-icon.delete:hover {
+  background: var(--item-hover);
+}
+
+.btn-icon:active {
+  background: var(--active);
+}
+
+.btn-icon:active .ui-icon {
+  filter: brightness(0) invert(1);
+}
+
+.form-actions-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+/* Shared paper styling for the administration workspace. */
+#app .admin-workspace .student-header { background: var(--app-bg); }
+#app .admin-workspace .student-navigation { justify-content: flex-start; gap: 12px clamp(14px, 3vw, 46px); padding-block: 16px; }
+#app .admin-workspace .student-account { margin-left: auto; }
+#app .admin-workspace .student-tabs button {
+  padding: 8px clamp(10px, 1.4vw, 21px);
+  border-radius: 999px;
+  font: 700 clamp(14px, 1.4vw, 19px) var(--kit-display);
+}
+#app .admin-workspace .student-tabs button[aria-current="page"] { background: var(--active); color: white; }
+#app .admin-workspace .student-tabs button[aria-current="page"]::after { content: none; }
+#app .admin-workspace .student-content > .admin-voice-container {
+  width: min(100%, 1400px);
+  margin-inline: auto;
+  min-height: auto;
+}
+#app .admin-workspace .page-header h2 {
+  font: 800 clamp(32px, 5vw, 55px)/1.15 var(--kit-display);
+  letter-spacing: -.05em;
+}
+#app .admin-workspace :is(.grammar-panel, .voice-panel, .lessons-list, .questions-panel, .question-card, .mini-list) {
+  border: 0;
+  border-radius: 22px;
+  background: var(--panel-beige);
+  box-shadow: none;
+}
+#app .admin-workspace :is(.list-item, .list-container, .module-fields, .form-group) { box-shadow: none; }
+#app .admin-workspace .list-item { border-color: var(--field-border); background: #fffcf6; }
+#app .admin-workspace .list-item:hover { background: var(--panel-beige-hover); }
+#app .admin-workspace .list-item.active { background: #eaf3cc; }
+#app .admin-workspace :is(input:not([type="range"], [type="checkbox"], [type="radio"]), select, textarea) { background: #fffcf6; }

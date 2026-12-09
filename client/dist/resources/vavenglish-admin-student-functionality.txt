@@ -1,0 +1,274 @@
+================================================================================
+VAVEnglish — функционал администратора и ученика
+Файл для use-case описаний и раздела «Реализация» (по состоянию кодовой базы).
+Путь в проекте: client/public/resources/vavenglish-admin-student-functionality.txt
+================================================================================
+
+ОБОЗНАЧЕНИЯ
+-----------
+• «Ученик» — пользователь с IsAdmin = false: после входа открывается маршрут
+  /user (компонент UserMenuWindow.vue).
+• «Администратор» — пользователь с IsAdmin = true: после входа — /admin
+  (AdminMenuWindow.vue).
+• Клиент: Vue 3 + Vite, vue-router; сервер: Node.js + Express; ORM: Sequelize
+  + драйвер tedious к MS SQL Server.
+• Важно для проектирования безопасности: маршруты с префиксом /api/admin/*
+  в server/app.js не содержат отдельной проверки роли администратора на
+  каждый запрос — фактическое ограничение доступа к админ-UI задаётся
+  фронтендом (редирект после логина). Для продакшена рекомендуется
+  middleware авторизации и проверка IsAdmin на сервере.
+
+
+================================================================================
+ЧАСТЬ 1. АДМИНИСТРАТОР
+================================================================================
+
+1.1. Обзор возможностей (что есть в приложении)
+-----------------------------------------------
+Администратор через боковое меню (AdminMenuWindow.vue) получает доступ к трём
+областям:
+  A) Словари и слова — тот же экран DictionariesPage.vue, что и у ученика,
+     но в контексте учётной записи администратора (creatorId = текущий userId
+     при создании словарей через /api/dictionaries).
+  B) Уроки грамматики — AdminLessonsPage.vue: CRUD уроков и заданий, назначение
+     учеников на урок (many-to-many урок ↔ пользователь).
+  C) Голосовые уроки (разговорная практика) — AdminVoicePage.vue: CRUD голосовых
+     уроков, вопросы типа диктовка и выбор варианта, варианты ответов.
+
+Дополнительно: смена аккаунта, пользовательское руководство (ManualWindow),
+выход на экран авторизации — как у ученика.
+
+
+1.2. Use-case администратора (краткие сценарии)
+-----------------------------------------------
+
+UC-A1. Вход в систему как администратор
+  Актор: администратор.
+  Предусловие: учётная запись с IsAdmin = true.
+  Основной поток: ввод логина/пароля на AuthWindow → POST /api/auth/login →
+  при успехе router.push('/admin').
+  Результат: открыто админ-меню.
+
+UC-A2. Управление словарями и словами
+  Актор: администратор.
+  Поток: открыть раздел «Словари» → выбрать/создать словарь → добавить слова
+  по одному или импортом строк → редактировать/удалять слова.
+  API (общие с учеником, от userId в запросах): GET/POST /api/dictionaries,
+  PUT/DELETE /api/dictionaries/:id, GET /api/dictionaries/:id/words,
+  POST/PUT/DELETE /api/words.
+  Реализация UI: DictionariesPage.vue.
+
+UC-A3. Создание и редактирование урока грамматики
+  Актор: администратор.
+  Поток: задать название, проходной процент, теорию → «Добавить» / выбрать
+  урок в списке → «Изменить» / «Удалить».
+  API: GET /api/admin/lessons, POST /api/admin/lessons,
+  PUT/DELETE /api/admin/lessons/:id.
+  Реализация: AdminLessonsPage.vue.
+
+UC-A4. Управление упражнениями (заданиями) урока грамматики
+  Актор: администратор.
+  Предусловие: выбран урок.
+  Поток: ввести английское и русское предложение задания → добавить/изменить/
+  удалить; список заданий отображается в правой панели.
+  API: POST /api/admin/tasks, PUT/DELETE /api/admin/tasks/:id
+  (в теле POST — lessonId, englishSentence, russianSentence).
+  Реализация: AdminLessonsPage.vue.
+
+UC-A5. Назначение учеников на урок грамматики
+  Актор: администратор.
+  Предусловие: выбран урок.
+  Поток: в блоке «Назначение на урок» выбрать пользователя из списка
+  (без администраторов — данные с GET /api/admin/users с фильтром !isAdmin),
+  добавить в урок или убрать из урока; просмотр списка «В этом уроке».
+  API: GET /api/admin/lessons/:id/users, POST /api/admin/lessons/:id/users
+  (body: userId), DELETE /api/admin/lessons/:id/users (body: userId).
+  Реализация: AdminLessonsPage.vue.
+
+UC-A6. Управление голосовыми уроками
+  Актор: администратор.
+  Поток: создать урок (название, текст, сложность), редактировать, удалить;
+  список уроков слева.
+  API: GET /api/admin/voice/lessons, POST /api/admin/voice/lessons,
+  PUT/DELETE /api/admin/voice/lessons/:id.
+  Реализация: AdminVoicePage.vue.
+
+UC-A7. Управление вопросами голосового урока
+  Актор: администратор.
+  Предусловие: выбран голосовой урок.
+  Поток: добавить вопрос типа «диктовка» или «выбор»; для выбора — варианты
+  ответов; редактирование и удаление вопросов.
+  API: GET /api/admin/voice/lessons/:id/questions,
+  GET /api/admin/voice/questions/:id/options,
+  POST /api/admin/voice/questions/dictation,
+  POST /api/admin/voice/questions/choice,
+  PUT/DELETE /api/admin/voice/questions/:id.
+  Реализация: AdminVoicePage.vue; данные в таблицах VoiceLessons,
+  VoiceQuestions, VoiceQuestionOptions (через SQL в app.js).
+
+
+1.3. Реализация (администратор) — для описания в документации
+-------------------------------------------------------------
+Маршрутизация SPA (client/src/router.js):
+  • /admin — оболочка AdminMenuWindow.vue с динамической подстановкой страницы.
+
+Страницы и компоненты:
+  • AdminMenuWindow.vue — навигация: Словари | Уроки | Голосовые уроки;
+    заголовок в topbar; контент через <component :is="currentPage" />.
+  • DictionariesPage.vue — словари (общий компонент с учеником).
+  • AdminLessonsPage.vue — уроки + задания + назначение пользователей.
+  • AdminVoicePage.vue — голосовые уроки и вопросы.
+
+Сервер (server/app.js), основные группы эндпоинтов:
+  • /api/admin/lessons*, /api/admin/tasks* — грамматика.
+  • /api/admin/users — список пользователей (для назначения; админы отфильтрованы).
+  • /api/admin/lessons/:id/users* — связь урок–пользователь.
+  • /api/admin/voice/* — голосовой контент.
+
+Слой данных: UnitOfWork / репозитории (repositoryLesson, repositoryTask,
+repositoryUser, …) и прямые sequelize.query для сущностей Voice*.
+
+
+================================================================================
+ЧАСТЬ 2. УЧЕНИК
+================================================================================
+
+2.1. Обзор возможностей
+-----------------------
+После входа (не админ): маршрут /user — UserMenuWindow.vue, боковая панель:
+
+  • Главная (статистика) — MainMenuPage.vue
+  • Личный кабинет — PersonalCabinetPage.vue
+  • Заучивание слов — LexiconPage.vue
+  • Прогресс по словам — LexiconLookupPage.vue
+  • Словари и слова (свои словари) — DictionariesPage.vue
+  • Грамматика — GrammarPage.vue
+  • Разговорная практика — VoiceChatPage.vue
+
+Плюс: смена аккаунта, руководство (ManualWindow), выход.
+
+
+2.2. Use-case ученика
+---------------------
+
+UC-S1. Регистрация и подтверждение e-mail
+  Актор: новый пользователь.
+  Поток: RegistrationWindow → POST /api/auth/register; при необходимости
+  повтор письма POST /api/auth/resend; переход по ссылке → ConfirmRegistrationWindow
+  → POST /api/auth/confirm → вход в /user.
+  Реализация: RegistrationWindow.vue, ConfirmRegistrationWindow.vue; SMTP
+  через nodemailer (переменные окружения SMTP_*).
+
+UC-S2. Вход в систему
+  Актор: ученик.
+  Поток: AuthWindow → POST /api/auth/login → сохранение currentUserId и user
+  в localStorage → router.push('/user').
+
+UC-S3. Просмотр личной статистики и рейтингов
+  Актор: ученик.
+  Поток: главная страница — сводка по словам/заданиям, графики по дням,
+  таблицы лидеров (неделя / всё время), достижения.
+  API: GET /api/statistics/summary/:userId, GET /api/statistics/graph/:userId,
+  GET /api/statistics/leaderboard, GET /api/achievements/user/:userId,
+  POST /api/achievements/check; для голосовых — GET /api/voice/average/:userId.
+  Реализация: MainMenuPage.vue (Chart.js).
+
+UC-S4. Настройки обучения и профиль
+  Актор: ученик.
+  Поток: изменить режимы лексикона/граматики, порог «выучено», размер очереди
+  слов; сохранить; сменить имя/пароль.
+  API: GET/PUT /api/auth/user/:id/settings, PUT /api/auth/user/:id
+  (имя, пароль), GET /api/auth/user/:id.
+  Реализация: PersonalCabinetPage.vue.
+
+UC-S5. Ведение собственных словарей и слов
+  Актор: ученик.
+  Аналогично UC-A2, но словари привязаны к creatorId ученика.
+  Реализация: DictionariesPage.vue.
+
+UC-S6. Тренировка лексикона (три режима)
+  Актор: ученик.
+  Поток: выбор словаря → режимы: ввод перевода с озвучкой; выбор из вариантов;
+  сопоставление пар EN/RU; успех увеличивает статистику и может открыть
+  достижения.
+  API: загрузка словарей/слов как в UC-S5; POST /api/statistics/increment-word;
+  POST /api/lexicon/update-progress; опционально GET /api/achievements/user,
+  POST /api/achievements/check.
+  Клиент: Web Speech API / speechSynthesis для TTS.
+  Реализация: LexiconPage.vue.
+
+UC-S7. Просмотр прогресса по словам и сброс
+  Актор: ученик.
+  Поток: выбор словаря → таблица (англ., транскрипция, рус., описание, streak,
+  «выучено» по настройке countRepeatWordForLearned); сброс по словарю или по всем.
+  API: GET /api/lexicon/progress/:userId/:dictionaryId,
+  POST /api/lexicon/clear-dictionary, POST /api/lexicon/clear-all.
+  Реализация: LexiconLookupPage.vue.
+
+UC-S8. Прохождение грамматики
+  Актор: ученик.
+  Предусловие: урок назначен администратором (связь пользователь–урок).
+  Поток: GET /api/lessons?userId=… — только доступные уроки; выбор урока,
+  теория, сборка ответа из слов, проверка; прогресс и разблокировка следующих
+  уроков по проходному проценту.
+  API: GET /api/lessons/:id/tasks, GET …/tasks-count, GET …/completed-count,
+  POST /api/grammar/progress, POST /api/statistics/increment-task,
+  GET /api/lessons/next-after/:afterId.
+  Клиент: speechSynthesis для озвучивания предложения.
+  Реализация: GrammarPage.vue.
+
+UC-S9. Разговорная практика (голосовой урок)
+  Актор: ученик.
+  Поток: выбор урока из списка → этапы: чтение текста, диктовка (сверка на
+  сервере), вопросы (выбор / проверка ответа), итоги; сохранение оценки.
+  API: GET /api/voice/lessons, GET /api/voice/lesson/:id,
+  POST /api/voice/check-dictation, POST /api/voice/check-answer,
+  POST /api/voice/check-choice, POST /api/voice/save-progress.
+  Клиент: speechSynthesis, Web Speech API (распознавание).
+  Реализация: VoiceChatPage.vue.
+
+
+2.3. Реализация (ученик) — для описания в документации
+------------------------------------------------------
+Маршрутизация SPA:
+  • /user — UserMenuWindow.vue; вложенные «страницы» — смена shallowRef-компонента,
+    без отдельных URL на каждую вкладку.
+
+Ключевые компоненты:
+  UserMenuWindow.vue, MainMenuPage.vue, PersonalCabinetPage.vue,
+  LexiconPage.vue, LexiconLookupPage.vue, DictionariesPage.vue,
+  GrammarPage.vue, VoiceChatPage.vue, AuthWindow.vue, RegistrationWindow.vue,
+  ManualWindow.vue.
+
+Сервер: все перечисленные в UC-S* эндпоинты вне префикса /api/admin/ (см. grep
+  app.get/post в server/app.js): /api/auth/*, /api/dictionaries*, /api/words*,
+  /api/lessons*, /api/grammar/progress, /api/statistics/*, /api/achievements/*,
+  /api/lexicon/*, /api/voice/*.
+
+Хранение сессии на клиенте: localStorage (currentUserId, user) — без JWT в
+  описанной схеме; выход очищает ключи и ведёт на /auth.
+
+
+================================================================================
+ЧАСТЬ 3. Сводная таблица «функция — API — страница»
+================================================================================
+
+Администратор
+  Словари/слова          — /api/dictionaries*, /api/words*     — DictionariesPage
+  Уроки грамматики       — /api/admin/lessons*                 — AdminLessonsPage
+  Задания грамматики     — /api/admin/tasks*                   — AdminLessonsPage
+  Назначение на урок     — /api/admin/users, …/lessons/:id/users — AdminLessonsPage
+  Голосовые уроки/вопросы — /api/admin/voice/*                 — AdminVoicePage
+
+Ученик
+  Регистрация/логин      — /api/auth/*                         — Auth, Register, Confirm
+  Настройки, профиль     — /api/auth/user/:id, …/settings      — PersonalCabinetPage
+  Статистика, графики    — /api/statistics/*, achievements     — MainMenuPage
+  Лексикон              — dictionaries, words, lexicon, stats — Lexicon*, DictionariesPage
+  Грамматика            — /api/lessons*, /api/grammar/progress — GrammarPage
+  Голос                 — /api/voice/*                         — VoiceChatPage
+
+
+================================================================================
+Конец файла
+================================================================================

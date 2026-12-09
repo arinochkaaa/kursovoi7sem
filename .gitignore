@@ -1,0 +1,6 @@
+.env
+node_modules/
+
+nginx/ssl/local/
+
+speech/.cache/

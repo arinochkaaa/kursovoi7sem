@@ -1,0 +1,248 @@
+/* Global theme & UI primitives */
+:root {
+  --app-bg: #fbfaf3;
+  --surface: #ffffff;
+  --surface-2: #ffffff;
+  --text: #000000;
+  --muted-text: rgba(0, 0, 0, 0.62);
+
+  --menu-bg: #e2e2e2;
+  --menu-text: #000000;
+
+  /* Кнопки (по UI-киту) */
+  --accent: #c3ff00;       /* normal/hover */
+  --accent-press: #addb13; /* click (active) */
+  --active: #ea1a86;       /* selected (pink) */
+
+  --outline: #000000;
+  --field-border: #d7c6ae;
+  --field-border-width: 0.5px;
+
+  --danger: #f44336;
+  --danger-hover: #d32f2f;
+
+  --border: rgba(0, 0, 0, 0.12);
+  --shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+  --radius-lg: 18px;
+  --radius-md: 12px;
+
+  /* Модальные окна */
+  --modal-accent: #c3ff00;
+
+  /* Hover */
+  --item-hover: #edfdba;
+
+  /* Levels */
+  --level-easy: #edfdba;
+  --level-medium: #c3ff00;
+  --level-hard: #addb13;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  color: var(--text);
+  background: var(--app-bg);
+}
+
+button,
+input,
+select,
+textarea {
+  color: var(--text);
+}
+
+/* Универсальный контейнер страницы */
+.page-container {
+  min-height: 100%;
+  padding: 24px;
+  background: transparent;
+}
+
+/* Универсальная карточка */
+.card {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+}
+
+/* Кнопки */
+.btn,
+button.btn {
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.12s ease, box-shadow 0.2s ease;
+}
+.btn:active {
+  transform: translateY(1px);
+}
+
+/* Акцентная (зелёная, чёрный текст) */
+.btn-accent {
+  background: var(--accent);
+  color: #000;
+}
+.btn-accent:hover {
+  filter: brightness(0.97);
+}
+.btn-accent:active {
+  background: var(--accent-press);
+}
+
+/* Неакцентная (outline) */
+.btn-outline {
+  background: transparent;
+  border: 1px solid #000;
+  color: #000;
+}
+.btn-outline:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+.btn-outline:active {
+  background: var(--active);
+  color: #fff;
+  border-color: transparent;
+}
+
+/* Кнопка без обводки: в обычном состоянии прозрачная,
+   при нажатии — розовая, как у outline-стиля */
+.btn-plain {
+  background: transparent;
+  border: 1px solid #000;
+  color: #000;
+}
+.btn-plain:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+.btn-plain:active {
+  background: var(--active);
+  color: #fff;
+  border-color: transparent;
+}
+
+/* Активная/выбранная */
+.btn-active {
+  background: var(--active);
+  color: #fff;
+  border-color: var(--outline);
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: #fff;
+  border-color: var(--danger);
+}
+.btn-danger:hover {
+  background: var(--danger-hover);
+  border-color: var(--danger-hover);
+}
+
+/* Backward-compat (старые классы в компонентах) */
+.btn-primary {
+  background: var(--accent);
+  color: #000;
+  border: 1px solid #000;
+}
+.btn-primary:active {
+  background: var(--accent-press);
+}
+.btn-secondary {
+  background: transparent;
+  border: 1px solid #000;
+  color: #000;
+}
+.btn-secondary:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+/* Поля/формы */
+input,
+select,
+textarea {
+  border: var(--field-border-width) solid var(--field-border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: var(--surface);
+  outline: none;
+}
+input:focus,
+select:focus,
+textarea:focus {
+  box-shadow: none;
+}
+
+/* PNG-иконки */
+.ui-icon {
+  width: 22px;
+  height: 22px;
+  display: inline-block;
+  object-fit: contain;
+  vertical-align: middle;
+}
+.ui-icon--muted { filter: none; }
+.ui-icon--check { filter: none; }
+.ui-icon--x { filter: none; }
+.ui-icon--white {
+  filter: brightness(0) invert(1);
+}
+
+/* Унифицированные кнопки-иконки действий (редактировать/сохранить/удалить и т.п.) */
+.icon-action-btn {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
+}
+
+.icon-action-btn:hover {
+  background: var(--item-hover);
+}
+
+.icon-action-btn:active {
+  background: var(--active);
+}
+
+.icon-action-btn:active .ui-icon {
+  filter: brightness(0) invert(1);
+}
+
+.icon-action-btn--sm {
+  width: 32px;
+  height: 32px;
+}
+
+.icon-action-btn--round {
+  border-radius: 999px;
+}
+
+/* Крестики всегда розовые */
+.ui-icon[src*='free-icon-font-circle-xmark'] {
+  filter: brightness(0) saturate(100%) invert(18%) sepia(100%) saturate(4935%) hue-rotate(312deg) brightness(96%) contrast(98%); /* ≈ #EA1A86 */
+}
+
+/* Range slider accent */
+input[type='range'] {
+  accent-color: var(--active);
+}
+
